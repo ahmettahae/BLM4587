@@ -2,7 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
 from app.deps import get_current_user
@@ -81,6 +81,8 @@ def listele(
         sorgu = sorgu.where(Book.shelf_id == shelf)
     if status_ is not None:
         sorgu = sorgu.where(Book.status == status_)
+    # Ödünç kayıtları tek sorguda gelsin (her kitabın aktif ödüncü listede gösterilir).
+    sorgu = sorgu.options(selectinload(Book.loans))
     kitaplar = list(db.scalars(sorgu.order_by(Book.created_at.desc(), Book.id.desc())))
     aranan = tr_esle(search.strip()) if search else ""
     if aranan:

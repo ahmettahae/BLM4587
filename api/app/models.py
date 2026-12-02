@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -78,6 +78,11 @@ class Book(Base):
     shelf: Mapped[Shelf | None] = relationship(back_populates="books")
     loans: Mapped[list["Loan"]] = relationship(back_populates="book", cascade="all, delete-orphan")
 
+    @property
+    def active_loan(self) -> "Loan | None":
+        """Kitap şu an ödünçteyse o kayıt (en fazla bir tane olabilir), değilse None."""
+        return next((odunc for odunc in self.loans if odunc.returned_at is None), None)
+
 
 class RefreshToken(Base):
     """Uzun ömürlü oturum yenileme anahtarı. Anahtarın kendisi değil SHA-256 özeti saklanır."""
@@ -101,6 +106,10 @@ class Loan(Base):
     """Bir kitabın birine ödünç verilmesi. returned_at boşsa kitap hâlâ ödünçtedir."""
 
     __tablename__ = "loans"
+    # Bir kitabın aynı anda yalnız bir açık ödüncü olabilir (aynı anda gelen iki istek için de).
+    __table_args__ = (
+        Index("uq_loans_active_book", "book_id", unique=True, postgresql_where=text("returned_at IS NULL")),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     book_id: Mapped[int] = mapped_column(ForeignKey("books.id", ondelete="CASCADE"))
@@ -110,3 +119,8 @@ class Loan(Base):
     returned_at: Mapped[date | None]
 
     book: Mapped[Book] = relationship(back_populates="loans")
+
+    @property
+    def overdue(self) -> bool:
+        """İade tarihi geçmiş ve kitap hâlâ dönmemişse True. Son gün bugünse henüz gecikmemiştir."""
+        return self.returned_at is None and self.due_at is not None and self.due_at < date.today()

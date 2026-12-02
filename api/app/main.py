@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import hatalar
 from app.db import get_db
-from app.routers import admin, auth, books, categories, shelves
+from app.routers import admin, auth, books, categories, loans, shelves
 
 ACIKLAMA = """
 Kişisel kitap koleksiyonu için Web API (BLM4587 dönem projesi).
@@ -24,11 +24,12 @@ ETIKETLER = [
     {"name": "kitaplar", "description": "Kitap ekleme, listeleme (arama, filtre, sıralama, sayfalama), güncelleme, silme"},
     {"name": "kategoriler", "description": "Herkes okur, yalnız yönetici yazar"},
     {"name": "raflar", "description": "Kullanıcının kendi rafları"},
+    {"name": "ödünç", "description": "Kitabı birine ödünç verme, iade alma, ödünç geçmişi"},
     {"name": "yönetici", "description": "Yalnız yönetici rolüne açık uçlar"},
     {"name": "sistem", "description": "Sağlık kontrolü"},
 ]
 
-app = FastAPI(title="Kitaplığım API", version="0.6.0", description=ACIKLAMA, openapi_tags=ETIKETLER)
+app = FastAPI(title="Kitaplığım API", version="0.7.0", description=ACIKLAMA, openapi_tags=ETIKETLER)
 hatalar.kur(app)
 logging.getLogger("kitapligim").setLevel(logging.INFO)
 # Testlerde ve KITAPLIGIM_LOG_KAPALI=1 iken dosyaya log yazılmaz.
@@ -40,6 +41,7 @@ app.include_router(admin.router)
 app.include_router(books.router)
 app.include_router(categories.router)
 app.include_router(shelves.router)
+app.include_router(loans.router)
 
 
 @app.get("/health", tags=["sistem"], summary="Sağlık kontrolü")

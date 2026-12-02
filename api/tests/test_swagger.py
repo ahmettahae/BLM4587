@@ -21,6 +21,10 @@ BEKLENEN = {
     ("post", "/shelves"): "Raf ekle",
     ("put", "/shelves/{raf_id}"): "Rafı yeniden adlandır",
     ("delete", "/shelves/{raf_id}"): "Rafı sil",
+    ("get", "/loans"): "Ödünçlerimi listele",
+    ("post", "/loans"): "Kitabı ödünç ver",
+    ("post", "/loans/{odunc_id}/return"): "İade al",
+    ("delete", "/loans/{odunc_id}"): "Ödünç kaydını sil",
     ("get", "/health"): "Sağlık kontrolü",
 }
 
@@ -37,11 +41,11 @@ def test_her_ucun_turkce_basligi_var(client):
 
 def test_giris_govdelerinde_ornek_var(client):
     semalar = client.get("/openapi.json").json()["components"]["schemas"]
-    for ad in ["RegisterIn", "BookIn", "CategoryIn", "ShelfIn", "RefreshIn"]:
+    for ad in ["RegisterIn", "BookIn", "CategoryIn", "ShelfIn", "RefreshIn", "LoanIn"]:
         assert semalar[ad].get("examples"), f"{ad} için örnek yok"
 
 
 def test_aciklama_ve_etiketler(client):
     belge = client.get("/openapi.json").json()
     assert "Authorize" in belge["info"]["description"]
-    assert {e["name"] for e in belge["tags"]} >= {"kimlik", "kitaplar", "kategoriler", "raflar"}
+    assert {e["name"] for e in belge["tags"]} >= {"kimlik", "kitaplar", "kategoriler", "raflar", "ödünç"}

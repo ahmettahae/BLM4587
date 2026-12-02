@@ -155,6 +155,7 @@ class BookOut(BaseModel):
     shelf_id: int | None
     cover_path: str | None
     created_at: datetime
+    active_loan: "ActiveLoan | None" = Field(default=None, description="Kitap şu an ödünçteyse o ödünç kaydı")
 
 
 # ---------- Kategoriler (Hafta 4) ----------
@@ -212,3 +213,52 @@ class ShelfOut(BaseModel):
     id: int
     name: str
     book_count: int = 0
+
+
+# ---------- Ödünç (Hafta 6) ----------
+
+
+class LoanIn(BaseModel):
+    """Kitabı birine ödünç verme. İade tarihi isteğe bağlıdır; verilirse bugünden önce olamaz."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"book_id": 1, "borrower": "Ayşe", "due_at": "2027-06-30"}]})
+
+    book_id: int
+    borrower: str = Field(max_length=150, description="Kitabı alan kişinin adı")
+    due_at: date | None = Field(default=None, description="Beklenen iade tarihi")
+
+    @field_validator("borrower")
+    @classmethod
+    def ad_bos_olmasin(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Kitabı alan kişinin adı boş olamaz")
+        return v
+
+    @field_validator("due_at")
+    @classmethod
+    def gecmiste_olmasin(cls, v: date | None) -> date | None:
+        if v is not None and v < date.today():
+            raise ValueError("İade tarihi geçmişte olamaz")
+        return v
+
+
+class ActiveLoan(BaseModel):
+    """Kitap bilgisinin içinde dönen, hâlâ süren ödünç."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    borrower: str
+    lent_at: date
+    due_at: date | None
+    overdue: bool = Field(description="İade tarihi geçti ve kitap hâlâ dönmedi")
+
+
+class LoanOut(ActiveLoan):
+    book_id: int
+    book_title: str
+    returned_at: date | None
+
+
+BookOut.model_rebuild()

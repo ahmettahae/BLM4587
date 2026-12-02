@@ -49,6 +49,7 @@ flowchart LR
 - Arama, durum / kategori / raf filtresi, sıralama (en yeni, en eski, başlık, yazar, puan), kaydırdıkça yükleme
 - Okuma özeti (toplam, okunuyor, okundu ve okunma oranı)
 - Raflar, yöneticiye özel kategori yönetimi
+- Ödünç takibi: kitabı kime verdiğin, iade tarihi, geciken ödünçler, iade al ve ödünç geçmişi
 - Alt gezinme çubuğu; tablette yan gezinme ile liste ve ayrıntı yan yana
 - Profil: hesap bilgisi, açık / koyu / sistem teması, uygulama sürümü
 - Türkçe arayüz (sistem metinleri dahil), kendi ikonu ve açılış ekranı
@@ -112,6 +113,9 @@ Alanlar: `title` ve `author` zorunlu; `isbn` (10 ya da 13 hane, tire ve boşlukl
 ### Raf uçları (giriş gerekir)
 `GET /shelves` (kendi rafların; Türkçe alfabe sırasıyla, her rafta `book_count`), `POST /shelves`, `PUT /shelves/{id}` (yeniden adlandırır), `DELETE /shelves/{id}`. Her kullanıcı yalnız kendi raflarını görür; başkasının rafı `404` döner. Ad zorunlu (en fazla 100 karakter) ve kullanıcının rafları içinde büyük/küçük harfe bakmadan benzersiz (aynı ad 409; iki kullanıcı aynı adı kullanabilir). Raf silinince raftaki kitaplar silinmez, rafsız kalır. Kitap eklerken `shelf_id` olarak verilir.
 
+### Ödünç uçları (giriş gerekir)
+`GET /loans` (kendi kitaplarının ödünçleri; sürenler önce, iade tarihi yakın olan başta; `?active=true|false`, `?book_id=` ile süzülür), `POST /loans` (`book_id`, `borrower`, isteğe bağlı `due_at`), `POST /loans/{id}/return` (bugünün tarihiyle iade alır), `DELETE /loans/{id}` (yanlış kaydı siler). Bir kitabın aynı anda tek açık ödüncü olur: ödünçteki kitabı yeniden vermek `409` döner (veritabanında da kısmi benzersiz indeksle korunur). İade tarihi geçmişte olamaz (`422`). Her kayıtta `overdue` (iade tarihi geçti, kitap dönmedi) hesaplanır. Kitap uçları, kitap ödünçteyse `active_loan` alanında kimde olduğunu döner. Başkasının kitabı ya da kaydı `404` döner.
+
 ### Arama ve filtre
 `GET /books` şu sorgu parametrelerini alır, verilenlerin hepsine uyan kitaplar döner:
 - `search`: başlık, yazar ya da ISBN içinde arar; Türkçe büyük/küçük harf duyarsız (`istanbul` → "İSTANBUL"). Yalnız boşluksa yok sayılır.
@@ -157,6 +161,6 @@ flutter build apk --release --dart-define=API_URL=http://192.168.137.1:8000
 - `mobile/android/key.properties` ve `.jks` dosyası varsa APK kendi anahtarımızla imzalanır. Bu dosyalar depoya girmez.
 - Dosyalar yoksa debug anahtarıyla imzalanır; böylece herkes derleyebilir.
 
-**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `0.6.0+6`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
+**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `0.7.0+7`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
 
 > Geliştirme sürümü şifresiz `http` kullanır (`usesCleartextTraffic`). Yayın sürümünde https'e geçilip bu ayar kaldırılmalı.
