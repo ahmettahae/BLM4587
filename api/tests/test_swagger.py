@@ -25,6 +25,9 @@ BEKLENEN = {
     ("post", "/loans"): "Kitabı ödünç ver",
     ("post", "/loans/{odunc_id}/return"): "İade al",
     ("delete", "/loans/{odunc_id}"): "Ödünç kaydını sil",
+    ("put", "/books/{book_id}/cover"): "Kapak yükle",
+    ("get", "/books/{book_id}/cover"): "Kapağı indir",
+    ("delete", "/books/{book_id}/cover"): "Kapağı kaldır",
     ("get", "/health"): "Sağlık kontrolü",
 }
 

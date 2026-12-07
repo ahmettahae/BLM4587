@@ -2,7 +2,7 @@
 
 [![Testler](https://github.com/ahmettahae/BLM4587/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmettahae/BLM4587/actions/workflows/ci.yml)
 
-BLM4587 iOS ile Mobil Uygulama Geliştirme I (Flutter) dönem projesi. Kişisel kitap koleksiyonunu kataloglayan mobil uygulama. Sürüm **0.6.0**.
+BLM4587 iOS ile Mobil Uygulama Geliştirme I (Flutter) dönem projesi. Kişisel kitap koleksiyonunu kataloglayan mobil uygulama. Sürüm **0.8.0**.
 
 - `api/`: FastAPI Web API (Python), PostgreSQL, SQLAlchemy ve Alembic
 - `mobile/`: Flutter mobil uygulaması (Android hedefli; telefon ve tablet düzeni)
@@ -45,7 +45,7 @@ flowchart LR
 ## Özellikler
 
 - Kayıt, giriş ("beni hatırla"), otomatik oturum yenileme, onaylı çıkış; iki rol (kullanıcı, yönetici)
-- Kitap ekle / düzenle / sil (silmede "Geri al"); ISBN'den kapak (Open Library), yoksa baş harfli kapak. Not: kapak için kitabın ISBN'i openlibrary.org'a gönderilir
+- Kitap ekle / düzenle / sil (silmede "Geri al"); kameradan ya da galeriden kapak yükleme; yüklenmediyse ISBN'den kapak (Open Library), o da yoksa baş harfli kapak. ISBN barkodu kamerayla taranabilir. Not: kapak için kitabın ISBN'i openlibrary.org'a gönderilir
 - Arama, durum / kategori / raf filtresi, sıralama (en yeni, en eski, başlık, yazar, puan), kaydırdıkça yükleme
 - Okuma özeti (toplam, okunuyor, okundu ve okunma oranı)
 - Raflar, yöneticiye özel kategori yönetimi
@@ -107,6 +107,9 @@ Doğrulama mesajları Türkçedir. Beklenmeyen hatalar iç ayrıntı sızdırmad
 
 Alanlar: `title` ve `author` zorunlu; `isbn` (10 ya da 13 hane, tire ve boşluklar atılır), `publisher`, `year` (gelecek yıldan büyük olamaz), `pages` (1-50000), `note` (en fazla 2000 karakter), `status` (`okunacak`, `okunuyor`, `okundu`), `rating` (1-5), `category_id`, `shelf_id` (kendi rafın olmalı).
 
+### Kapak uçları (giriş gerekir)
+`PUT /books/{id}/cover` (`multipart/form-data`, alan adı `file`; JPEG, PNG ya da WEBP, en fazla 5 MB), `GET /books/{id}/cover`, `DELETE /books/{id}/cover`. Dosya türü istemcinin söylediğine değil dosyanın ilk baytlarına bakılarak denetlenir (`415`); büyük dosya `413` döner. Resimler `api/uploads/` klasöründe rastgele adla tutulur (`.env` içinde `UPLOAD_DIR` ile değiştirilebilir, depoya girmez); veritabanında yalnız dosya adı (`books.cover_path`) saklanır, yeni migration gerekmez. Kitap silinince kapak dosyası da silinir.
+
 ### Kategori uçları (giriş gerekir)
 `GET /categories` (herkes okur; Türkçe alfabe sırasıyla, her kategoride `book_count`), `POST /categories`, `PUT /categories/{id}`, `DELETE /categories/{id}` (yazma işlemleri yalnız **yönetici**, değilse 403). Ad zorunlu (en fazla 100 karakter) ve büyük/küçük harfe bakmadan benzersiz (aynı ad 409). Kategori silinince o kategorideki kitaplar silinmez, kategorisiz kalır. Kitap eklerken `category_id` olarak verilir.
 
@@ -161,6 +164,6 @@ flutter build apk --release --dart-define=API_URL=http://192.168.137.1:8000
 - `mobile/android/key.properties` ve `.jks` dosyası varsa APK kendi anahtarımızla imzalanır. Bu dosyalar depoya girmez.
 - Dosyalar yoksa debug anahtarıyla imzalanır; böylece herkes derleyebilir.
 
-**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `0.7.0+7`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
+**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `0.8.0+8`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
 
 > Geliştirme sürümü şifresiz `http` kullanır (`usesCleartextTraffic`). Yayın sürümünde https'e geçilip bu ayar kaldırılmalı.

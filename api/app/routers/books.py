@@ -1,9 +1,11 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app import kapaklar
 from app.db import get_db
 from app.deps import get_current_user
 from app.metin import tr_esle, tr_sirala
@@ -123,7 +125,7 @@ def getir(book_id: int, user: User = Depends(get_current_user), db: Session = De
 
 @router.put("/{book_id}", response_model=BookOut, summary="Kitabı güncelle")
 def guncelle(book_id: int, veri: BookIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Book:
-    """Kitabın tüm alanlarını gönderilen veriyle değiştirir (kapak M7'de ayrı uçla yönetilecek)."""
+    """Kitabın tüm alanlarını gönderilen veriyle değiştirir (kapak ayrı uçla yönetilir)."""
     book = _kendi_kitabi(book_id, user, db)
     _iliskileri_dogrula(veri, user, db)
     for alan, deger in veri.model_dump().items():
@@ -135,6 +137,42 @@ def guncelle(book_id: int, veri: BookIn, user: User = Depends(get_current_user),
 
 @router.delete("/{book_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Kitabı sil")
 def sil(book_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Response:
-    db.delete(_kendi_kitabi(book_id, user, db))
+    book = _kendi_kitabi(book_id, user, db)
+    kapak = book.cover_path
+    db.delete(book)
     db.commit()
+    kapaklar.sil(kapak)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/{book_id}/cover", response_model=BookOut, summary="Kapak yükle")
+def kapak_yukle(
+    book_id: int, file: UploadFile, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> Book:
+    """JPEG, PNG ya da WEBP (en fazla 5 MB), `multipart/form-data` alanı `file`. Eski kapak silinir."""
+    book = _kendi_kitabi(book_id, user, db)
+    eski = book.cover_path
+    book.cover_path = kapaklar.kaydet(file)
+    db.commit()
+    db.refresh(book)
+    kapaklar.sil(eski)
+    return book
+
+
+@router.get("/{book_id}/cover", response_class=FileResponse, summary="Kapağı indir")
+def kapak_getir(book_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> FileResponse:
+    book = _kendi_kitabi(book_id, user, db)
+    yol = kapaklar.kapak_klasoru() / book.cover_path if book.cover_path else None
+    if yol is None or not yol.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Kapak bulunamadı")
+    return FileResponse(yol)
+
+
+@router.delete("/{book_id}/cover", status_code=status.HTTP_204_NO_CONTENT, summary="Kapağı kaldır")
+def kapak_sil(book_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Response:
+    book = _kendi_kitabi(book_id, user, db)
+    eski = book.cover_path
+    book.cover_path = None
+    db.commit()
+    kapaklar.sil(eski)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

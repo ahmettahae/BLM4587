@@ -29,7 +29,7 @@ ETIKETLER = [
     {"name": "sistem", "description": "Sağlık kontrolü"},
 ]
 
-app = FastAPI(title="Kitaplığım API", version="0.7.0", description=ACIKLAMA, openapi_tags=ETIKETLER)
+app = FastAPI(title="Kitaplığım API", version="0.8.0", description=ACIKLAMA, openapi_tags=ETIKETLER)
 hatalar.kur(app)
 logging.getLogger("kitapligim").setLevel(logging.INFO)
 # Testlerde ve KITAPLIGIM_LOG_KAPALI=1 iken dosyaya log yazılmaz.
