@@ -2,7 +2,7 @@
 
 [![Testler](https://github.com/ahmettahae/BLM4587/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmettahae/BLM4587/actions/workflows/ci.yml)
 
-BLM4587 iOS ile Mobil Uygulama Geliştirme I (Flutter) dönem projesi. Kişisel kitap koleksiyonunu kataloglayan mobil uygulama. Sürüm **0.8.0**.
+BLM4587 iOS ile Mobil Uygulama Geliştirme I (Flutter) dönem projesi. Kişisel kitap koleksiyonunu kataloglayan mobil uygulama. Sürüm **0.9.0**.
 
 - `api/`: FastAPI Web API (Python), PostgreSQL, SQLAlchemy ve Alembic
 - `mobile/`: Flutter mobil uygulaması (Android hedefli; telefon ve tablet düzeni)
@@ -48,7 +48,7 @@ flowchart LR
 - Kitap ekle / düzenle / sil (silmede "Geri al"); kameradan ya da galeriden kapak yükleme; yüklenmediyse ISBN'den kapak (Open Library), o da yoksa baş harfli kapak. ISBN barkodu kamerayla taranabilir. Not: kapak için kitabın ISBN'i openlibrary.org'a gönderilir
 - Arama, durum / kategori / raf filtresi, sıralama (en yeni, en eski, başlık, yazar, puan), kaydırdıkça yükleme
 - Okuma özeti (toplam, okunuyor, okundu ve okunma oranı)
-- Raflar, yöneticiye özel kategori yönetimi
+- Raflar, yöneticiye özel kategori ve kullanıcı yönetimi (kullanıcı listesi, rol değiştirme)
 - Ödünç takibi: kitabı kime verdiğin, iade tarihi, geciken ödünçler, iade al ve ödünç geçmişi
 - Alt gezinme çubuğu; tablette yan gezinme ile liste ve ayrıntı yan yana
 - Profil: hesap bilgisi, açık / koyu / sistem teması, uygulama sürümü
@@ -84,7 +84,7 @@ Gerekenler: Python 3.12 ve PostgreSQL 18 (bu sürümlerle geliştirildi ve denen
    ```
    python -m app.cli yonetici-yap kisi@ornek.com
    ```
-   (Kayıt olan herkes `user` rolü alır; yönetici yalnızca bu komutla atanır.)
+   (Kayıt olan herkes `user` rolü alır. İlk yönetici bu komutla atanır; sonrakileri yönetici uygulamadan atayabilir.)
 
 ### Kimlik uçları
 - `POST /auth/register`
@@ -94,6 +94,9 @@ Gerekenler: Python 3.12 ve PostgreSQL 18 (bu sürümlerle geliştirildi ve denen
 - `GET /me` ve `GET /admin/ping` (yalnız yönetici).
 
 Swagger'da "Authorize" düğmesiyle giriş yapılabilir. Aynı e-postaya aynı IP'den 15 dakika içinde 5, bir IP'den toplam 20 yanlış şifre denenirse giriş 15 dakika kilitlenir (`429`, `Retry-After` başlığı). Kilit IP'ye bağlıdır; başka ağdan giren hesap sahibi etkilenmez. Sayaçlar bellektedir (tek süreç). API bir ters proxy arkasına konursa uvicorn'u `--proxy-headers --forwarded-allow-ips=<proxy IP>` ile çalıştırın; aksi hâlde herkes aynı IP görünür. Bilinen sınırlar: IPv6'da her adres ayrı sayılır, aynı anda gönderilen istekler sınırı kısa süre aşabilir.
+
+### Yönetici uçları
+`GET /admin/users` (tüm kullanıcılar Türkçe ad sırasıyla; e-posta, rol, kayıt tarihi ve kitap sayısı, kitapların kendisi dönmez), `PUT /admin/users/{id}/role` (`{"role": "user"}` ya da `"admin"`). Yalnız yönetici (değilse `403`). Kimse kendi rolünü değiştiremez (`409`), böylece en az bir yönetici kalır. İlk yönetici yine komut satırından atanır.
 
 ### Hata biçimi
 Her hata aynı biçimde döner:
@@ -154,7 +157,7 @@ flutter run --dart-define=API_URL=http://192.168.1.20:8000
 ```
 Testler: `flutter test`, kod denetimi: `flutter analyze`.
 
-Yönetici hesabıyla giriş yapınca gezinme çubuğunda **Yönetim** sekmesi çıkar. Kategori ekleme, düzenleme ve silme ekranı buradan açılır. Bir kullanıcıyı yönetici yapmak için API klasöründe `python -m app.cli yonetici-yap <e-posta>` çalıştırılır.
+Yönetici hesabıyla giriş yapınca gezinme çubuğunda **Yönetim** sekmesi çıkar. Kategori ekleme, düzenleme ve silme ekranı buradan açılır; sağ üstteki kişiler düğmesi kullanıcı listesine götürür (rol değiştirme). Bir kullanıcıyı yönetici yapmak için API klasöründe `python -m app.cli yonetici-yap <e-posta>` çalıştırılır.
 
 **APK (release):**
 ```
@@ -164,6 +167,6 @@ flutter build apk --release --dart-define=API_URL=http://192.168.137.1:8000
 - `mobile/android/key.properties` ve `.jks` dosyası varsa APK kendi anahtarımızla imzalanır. Bu dosyalar depoya girmez.
 - Dosyalar yoksa debug anahtarıyla imzalanır; böylece herkes derleyebilir.
 
-**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `0.8.0+8`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
+**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `0.9.0+9`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
 
 > Geliştirme sürümü şifresiz `http` kullanır (`usesCleartextTraffic`). Yayın sürümünde https'e geçilip bu ayar kaldırılmalı.

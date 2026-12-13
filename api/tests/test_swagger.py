@@ -7,6 +7,8 @@ BEKLENEN = {
     ("post", "/auth/logout"): "Çıkış yap",
     ("get", "/me"): "Ben kimim",
     ("get", "/admin/ping"): "Yönetici kontrolü",
+    ("get", "/admin/users"): "Kullanıcıları listele",
+    ("put", "/admin/users/{user_id}/role"): "Kullanıcının rolünü değiştir",
     ("get", "/books"): "Kitaplarımı listele",
     ("post", "/books"): "Kitap ekle",
     ("get", "/books/summary"): "Okuma özeti",
@@ -44,7 +46,7 @@ def test_her_ucun_turkce_basligi_var(client):
 
 def test_giris_govdelerinde_ornek_var(client):
     semalar = client.get("/openapi.json").json()["components"]["schemas"]
-    for ad in ["RegisterIn", "BookIn", "CategoryIn", "ShelfIn", "RefreshIn", "LoanIn"]:
+    for ad in ["RegisterIn", "BookIn", "CategoryIn", "ShelfIn", "RefreshIn", "LoanIn", "RoleIn"]:
         assert semalar[ad].get("examples"), f"{ad} için örnek yok"
 
 

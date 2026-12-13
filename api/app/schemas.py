@@ -31,6 +31,21 @@ class UserOut(BaseModel):
     role: str
 
 
+class RoleIn(BaseModel):
+    """Yöneticinin bir kullanıcıya verdiği rol."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"role": "admin"}]})
+
+    role: Literal["user", "admin"]
+
+
+class UserAdminOut(UserOut):
+    """Yönetici kullanıcı listesindeki satır."""
+
+    created_at: datetime
+    book_count: int = 0
+
+
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
