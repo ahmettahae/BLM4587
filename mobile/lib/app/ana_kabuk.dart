@@ -11,6 +11,7 @@ typedef _Sekme = ({int dal, IconData ikon, IconData seciliIkon, String ad, Strin
 const List<_Sekme> _sekmeler = [
   (dal: 0, ikon: Icons.library_books_outlined, seciliIkon: Icons.library_books, ad: 'Kitaplar', anahtar: 'nav_kitaplar', yonetici: false),
   (dal: 1, ikon: Icons.shelves, seciliIkon: Icons.shelves, ad: 'Raflar', anahtar: 'nav_raflar', yonetici: false),
+  (dal: 4, ikon: Icons.handshake_outlined, seciliIkon: Icons.handshake, ad: 'Ödünç', anahtar: 'nav_odunc', yonetici: false),
   (
     dal: 2,
     ikon: Icons.admin_panel_settings_outlined,

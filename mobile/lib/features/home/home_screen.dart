@@ -263,6 +263,14 @@ class _KitapKarti extends StatelessWidget {
                   Icon(durumIkonu(kitap.durum), size: 20, color: tema.colorScheme.primary),
                   const SizedBox(height: 2),
                   Text(kitap.durum.etiket, style: tema.textTheme.labelMedium),
+                  if (kitap.odunc != null)
+                    Text(
+                      'Ödünçte',
+                      key: Key('kitap_${kitap.id}_odunc'),
+                      style: tema.textTheme.labelSmall?.copyWith(
+                        color: kitap.odunc!.gecikti ? tema.colorScheme.error : tema.colorScheme.tertiary,
+                      ),
+                    ),
                 ],
               ),
             ],

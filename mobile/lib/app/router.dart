@@ -9,6 +9,7 @@ import '../features/books/kitap_detay_screen.dart';
 import '../features/books/kitap_form_screen.dart';
 import '../features/categories/kategori_yonetim_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/loans/oduncler_screen.dart';
 import '../features/profile/profil_screen.dart';
 import '../features/shelves/raflar_screen.dart';
 import 'ana_kabuk.dart';
@@ -69,6 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: '/yonetim/kategoriler', builder: (_, _) => const KategoriYonetimScreen())],
           ),
           StatefulShellBranch(routes: [GoRoute(path: '/profil', builder: (_, _) => const ProfilScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/oduncler', builder: (_, _) => const OdunclerScreen())]),
         ],
       ),
       GoRoute(path: '/giris', builder: (_, _) => const GirisScreen()),

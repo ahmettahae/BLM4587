@@ -1,3 +1,5 @@
+import '../loans/odunc.dart';
+
 /// Okuma durumları: API'deki değer ve ekranda görünen ad.
 enum KitapDurumu {
   okunacak('Okunacak'),
@@ -26,6 +28,7 @@ class Kitap {
     this.puan,
     this.kategoriId,
     this.rafId,
+    this.odunc,
   });
 
   final int id;
@@ -41,6 +44,9 @@ class Kitap {
   final int? kategoriId;
   final int? rafId;
 
+  /// Kitap şu an ödünçteyse kimde olduğu; değilse null.
+  final AktifOdunc? odunc;
+
   factory Kitap.fromJson(Map<String, dynamic> json) => Kitap(
         id: json['id'] as int,
         baslik: json['title'] as String,
@@ -54,6 +60,7 @@ class Kitap {
         puan: json['rating'] as int?,
         kategoriId: json['category_id'] as int?,
         rafId: json['shelf_id'] as int?,
+        odunc: json['active_loan'] == null ? null : AktifOdunc.fromJson(json['active_loan'] as Map<String, dynamic>),
       );
 }
 

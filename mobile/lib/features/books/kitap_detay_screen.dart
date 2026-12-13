@@ -6,6 +6,10 @@ import '../../core/api_client.dart';
 import '../../core/gorunum.dart';
 import '../categories/kategori.dart';
 import '../categories/kategoriler_controller.dart';
+import '../loans/odunc.dart';
+import '../loans/odunc_ver_penceresi.dart';
+import '../loans/oduncler_controller.dart';
+import '../loans/oduncler_screen.dart';
 import '../shelves/raf.dart';
 import '../shelves/raflar_controller.dart';
 import 'kitap.dart';
@@ -233,6 +237,8 @@ class _Ayrinti extends StatelessWidget {
                   ),
               ],
             ),
+            const SizedBox(height: 12),
+            _OduncBolumu(kitap: kitap),
             const Divider(height: 32),
             for (final (ikon, etiket, deger) in satirlar)
               if (deger != null)
@@ -250,6 +256,54 @@ class _Ayrinti extends StatelessWidget {
               Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(kitap.not!))),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kitap ödünçteyse kimde olduğu ve "İade al"; değilse "Ödünç ver" düğmesi.
+class _OduncBolumu extends ConsumerWidget {
+  const _OduncBolumu({required this.kitap});
+
+  final Kitap kitap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final odunc = kitap.odunc;
+    if (odunc == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          key: const Key('kitap_odunc_ver'),
+          onPressed: () async {
+            final mesaj = ScaffoldMessenger.of(context);
+            if (await oduncVerPenceresi(context, kitap)) {
+              mesaj.showSnackBar(const SnackBar(content: Text('Ödünç kaydedildi')));
+            }
+          },
+          icon: const Icon(Icons.outbox_outlined),
+          label: const Text('Ödünç ver'),
+        ),
+      );
+    }
+    final tema = Theme.of(context);
+    final renk = odunc.gecikti ? tema.colorScheme.errorContainer : tema.colorScheme.tertiaryContainer;
+    final tarih = odunc.sonTarih == null
+        ? '${tarihMetni(odunc.verilis)} tarihinden beri'
+        : 'Son gün: ${tarihMetni(odunc.sonTarih!)}${odunc.gecikti ? ' · Gecikti' : ''}';
+    return Card(
+      key: const Key('kitap_odunc_karti'),
+      color: renk,
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(Icons.handshake_outlined),
+        title: Text('Ödünçte: ${odunc.alan}'),
+        subtitle: Text(tarih),
+        trailing: FilledButton.tonal(
+          key: const Key('kitap_iade_al'),
+          onPressed: () => iadeAl(context, () => ref.read(oduncProvider.notifier).iadeAlId(odunc.id, kitap.id)),
+          child: const Text('İade al'),
         ),
       ),
     );

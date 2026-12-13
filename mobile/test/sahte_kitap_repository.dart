@@ -2,6 +2,7 @@ import 'package:kitapligim/core/api_client.dart';
 import 'package:kitapligim/features/books/kitap.dart';
 import 'package:kitapligim/features/books/kitap_filtresi.dart';
 import 'package:kitapligim/features/books/kitap_repository.dart';
+import 'package:kitapligim/features/loans/odunc.dart';
 
 /// Ağa çıkmayan, bellekte çalışan kitap katmanı. API gibi en yeni kitabı başa koyar.
 class SahteKitapRepository implements KitapRepository {
@@ -116,6 +117,28 @@ class SahteKitapRepository implements KitapRepository {
     final i = _kitaplar.indexWhere((k) => k.id == id);
     if (i < 0) throw ApiHata('Kitap bulunamadı', durum: 404);
     return _kitaplar[i] = _olustur(id, girdi);
+  }
+
+  /// Sunucu gibi kitabın "şu an ödünçte" bilgisini günceller (sahte ödünç deposu çağırır).
+  void oduncAyarla(int id, AktifOdunc? odunc) {
+    final i = _kitaplar.indexWhere((k) => k.id == id);
+    if (i < 0) return;
+    final k = _kitaplar[i];
+    _kitaplar[i] = Kitap(
+      id: k.id,
+      baslik: k.baslik,
+      yazar: k.yazar,
+      isbn: k.isbn,
+      yayinevi: k.yayinevi,
+      yil: k.yil,
+      sayfa: k.sayfa,
+      not: k.not,
+      durum: k.durum,
+      puan: k.puan,
+      kategoriId: k.kategoriId,
+      rafId: k.rafId,
+      odunc: odunc,
+    );
   }
 
   @override
