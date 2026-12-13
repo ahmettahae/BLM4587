@@ -9,6 +9,7 @@ import '../categories/kategori.dart';
 import '../categories/kategoriler_controller.dart';
 import '../shelves/raf.dart';
 import '../shelves/raflar_controller.dart';
+import 'barkod_ekrani.dart';
 import 'kitap.dart';
 import 'kitaplar_controller.dart';
 import 'puan_secici.dart';
@@ -144,7 +145,17 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
                     key: const Key('kitap_isbn'),
                     controller: _isbn,
                     keyboardType: TextInputType.text,
-                    decoration: _alan('ISBN'),
+                    decoration: _alan('ISBN').copyWith(
+                      suffixIcon: IconButton(
+                        key: const Key('isbn_tara'),
+                        tooltip: 'Barkod tara',
+                        icon: const Icon(Icons.qr_code_scanner),
+                        onPressed: () async {
+                          final isbn = await ref.read(barkodTarayiciProvider)(context);
+                          if (isbn != null && mounted) _isbn.text = isbn;
+                        },
+                      ),
+                    ),
                     validator: KitapDogrulama.isbn,
                   ),
                   const SizedBox(height: 12),

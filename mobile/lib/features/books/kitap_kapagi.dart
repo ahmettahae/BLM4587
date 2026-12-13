@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'kapak_islemleri.dart';
 import 'kitap.dart';
 
 /// Open Library'nin ücretsiz kapak servisi. `default=false`: kapak yoksa 404 döner, biz de harfli kapak çizeriz.
 String? kapakAdresi(String? isbn, {String boyut = 'M'}) =>
     isbn == null ? null : 'https://covers.openlibrary.org/b/isbn/$isbn-$boyut.jpg?default=false';
 
-/// Kitap kapağı: ISBN'den gerçek kapak; yoksa, yüklenemezse ya da internet yoksa
+/// Kitap kapağı: önce kullanıcının yüklediği resim, yoksa ISBN'den gerçek kapak; yoksa, yüklenemezse ya da internet yoksa
 /// başlığa göre renklendirilmiş, baş harfli kapak. [heroEtkin] ise listeden detaya kayarak geçer.
 class KitapKapagi extends StatelessWidget {
   const KitapKapagi({super.key, required this.kitap, this.genislik = 48, this.heroEtkin = true});
@@ -27,7 +29,21 @@ class KitapKapagi extends StatelessWidget {
       child: SizedBox(
         width: genislik,
         height: yukseklik,
-        child: adres == null
+        child: kitap.kapakYolu != null
+            ? Consumer(
+                builder: (context, ref, _) {
+                  final veri = ref.watch(kapakProvider((id: kitap.id, yol: kitap.kapakYolu!))).value;
+                  if (veri == null) return yedek;
+                  return Image.memory(
+                    veri,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    semanticLabel: '${kitap.baslik} kapağı',
+                    errorBuilder: (_, _, _) => yedek,
+                  );
+                },
+              )
+            : adres == null
             ? yedek
             : Image.network(
                 adres,

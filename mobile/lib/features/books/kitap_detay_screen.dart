@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,8 +14,10 @@ import '../loans/oduncler_controller.dart';
 import '../loans/oduncler_screen.dart';
 import '../shelves/raf.dart';
 import '../shelves/raflar_controller.dart';
+import 'kapak_islemleri.dart';
 import 'kitap.dart';
 import 'kitap_kapagi.dart';
+import 'kitap_repository.dart';
 import 'kitaplar_controller.dart';
 import 'puan_secici.dart';
 import 'secili_kitap.dart';
@@ -36,6 +40,15 @@ Future<bool> kitapSil(BuildContext context, WidgetRef ref, Kitap kitap) async {
   final mesaj = ScaffoldMessenger.of(context);
   // Ekran kapansa da "Geri al" çalışsın diye denetleyici şimdiden alınır.
   final denetleyici = ref.read(kitaplarProvider.notifier);
+  // Kapak sunucuda kitapla birlikte silinir; "Geri al" için önceden indirilir.
+  Uint8List? kapak;
+  if (kitap.kapakYolu != null) {
+    try {
+      kapak = await ref.read(kitapRepositoryProvider).kapakGetir(kitap.id);
+    } on ApiHata {
+      kapak = null; // indirilemese de silme yapılsın
+    }
+  }
   try {
     await denetleyici.sil(kitap.id);
   } on ApiHata catch (e) {
@@ -53,7 +66,7 @@ Future<bool> kitapSil(BuildContext context, WidgetRef ref, Kitap kitap) async {
           label: 'Geri al',
           onPressed: () async {
             try {
-              await denetleyici.geriAl(kitap);
+              await denetleyici.geriAl(kitap, kapak: kapak);
               mesaj.showSnackBar(const SnackBar(content: Text('Kitap geri getirildi')));
             } on ApiHata catch (e) {
               mesaj.showSnackBar(SnackBar(content: Text(e.mesaj)));
@@ -201,7 +214,19 @@ class _Ayrinti extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                KitapKapagi(kitap: kitap, genislik: 110, heroEtkin: heroEtkin),
+                Column(
+                  children: [
+                    KitapKapagi(kitap: kitap, genislik: 110, heroEtkin: heroEtkin),
+                    Consumer(
+                      builder: (context, ref, _) => TextButton.icon(
+                        key: const Key('kapak_duzenle'),
+                        onPressed: () => kapakDuzenle(context, ref, kitap),
+                        icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                        label: const Text('Kapak'),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(

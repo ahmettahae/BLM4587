@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,6 +82,23 @@ class KitapRepository {
 
   Future<void> sil(int id) => _cagir(() async {
         await _dio.delete<void>('/books/$id');
+      });
+
+  Future<Kitap> kapakYukle(int id, Uint8List veri, String dosyaAdi) => _cagir(() async {
+        final yanit = await _dio.put<Map<String, dynamic>>(
+          '/books/$id/cover',
+          data: FormData.fromMap({'file': MultipartFile.fromBytes(veri, filename: dosyaAdi)}),
+        );
+        return Kitap.fromJson(yanit.data!);
+      });
+
+  Future<Uint8List> kapakGetir(int id) => _cagir(() async {
+        final yanit = await _dio.get<List<int>>('/books/$id/cover', options: Options(responseType: ResponseType.bytes));
+        return Uint8List.fromList(yanit.data!);
+      });
+
+  Future<void> kapakSil(int id) => _cagir(() async {
+        await _dio.delete<void>('/books/$id/cover');
       });
 }
 

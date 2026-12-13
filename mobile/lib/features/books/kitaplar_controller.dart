@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_controller.dart';
@@ -136,7 +138,27 @@ class KitaplarController extends AsyncNotifier<KitapListesi> {
   }
 
   /// Silinen kitabı aynı bilgilerle yeniden ekler ("Geri al").
-  Future<Kitap> geriAl(Kitap silinen) => ekle(KitapGirdisi.kitaptan(silinen));
+  /// Sunucu kitapla birlikte kapak dosyasını da sildiği için kapak [kapak] ile yeniden yüklenir.
+  Future<Kitap> geriAl(Kitap silinen, {Uint8List? kapak}) async {
+    final kitap = await ekle(KitapGirdisi.kitaptan(silinen));
+    if (kapak != null) await kapakYukle(kitap.id, kapak, silinen.kapakYolu!);
+    return kitap;
+  }
+
+  Future<void> kapakYukle(int id, Uint8List veri, String dosyaAdi) async {
+    _kitabiDegistir(await ref.read(kitapRepositoryProvider).kapakYukle(id, veri, dosyaAdi));
+  }
+
+  Future<void> kapakSil(int id) async {
+    final depo = ref.read(kitapRepositoryProvider);
+    await depo.kapakSil(id);
+    _kitabiDegistir(await depo.getir(id));
+  }
+
+  void _kitabiDegistir(Kitap kitap) {
+    final m = _mevcut;
+    state = AsyncData(m.copyWith(kitaplar: [for (final k in m.kitaplar) k.id == kitap.id ? kitap : k]));
+  }
 }
 
 final kitaplarProvider = AsyncNotifierProvider<KitaplarController, KitapListesi>(KitaplarController.new);

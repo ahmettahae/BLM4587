@@ -29,6 +29,7 @@ class Kitap {
     this.kategoriId,
     this.rafId,
     this.odunc,
+    this.kapakYolu,
   });
 
   final int id;
@@ -47,6 +48,9 @@ class Kitap {
   /// Kitap şu an ödünçteyse kimde olduğu; değilse null.
   final AktifOdunc? odunc;
 
+  /// Yüklenmiş kapağın sunucudaki dosya adı; yoksa null.
+  final String? kapakYolu;
+
   factory Kitap.fromJson(Map<String, dynamic> json) => Kitap(
         id: json['id'] as int,
         baslik: json['title'] as String,
@@ -60,6 +64,7 @@ class Kitap {
         puan: json['rating'] as int?,
         kategoriId: json['category_id'] as int?,
         rafId: json['shelf_id'] as int?,
+        kapakYolu: json['cover_path'] as String?,
         odunc: json['active_loan'] == null ? null : AktifOdunc.fromJson(json['active_loan'] as Map<String, dynamic>),
       );
 }

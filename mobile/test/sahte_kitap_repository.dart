@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:kitapligim/core/api_client.dart';
 import 'package:kitapligim/features/books/kitap.dart';
 import 'package:kitapligim/features/books/kitap_filtresi.dart';
@@ -137,8 +139,50 @@ class SahteKitapRepository implements KitapRepository {
       puan: k.puan,
       kategoriId: k.kategoriId,
       rafId: k.rafId,
+      kapakYolu: k.kapakYolu,
       odunc: odunc,
     );
+  }
+
+  final Map<int, Uint8List> _kapaklar = {};
+  int _kapakSayisi = 0;
+
+  void _kapakYoluAyarla(int i, String? yol) {
+    final k = _kitaplar[i];
+    _kitaplar[i] = Kitap(
+      id: k.id,
+      baslik: k.baslik,
+      yazar: k.yazar,
+      isbn: k.isbn,
+      yayinevi: k.yayinevi,
+      yil: k.yil,
+      sayfa: k.sayfa,
+      not: k.not,
+      durum: k.durum,
+      puan: k.puan,
+      kategoriId: k.kategoriId,
+      rafId: k.rafId,
+      odunc: k.odunc,
+      kapakYolu: yol,
+    );
+  }
+
+  @override
+  Future<Kitap> kapakYukle(int id, Uint8List veri, String dosyaAdi) async {
+    _hataVarsaFirlat();
+    final i = _kitaplar.indexWhere((k) => k.id == id);
+    _kapaklar[id] = veri;
+    _kapakYoluAyarla(i, 'kapak${++_kapakSayisi}.png');
+    return _kitaplar[i];
+  }
+
+  @override
+  Future<Uint8List> kapakGetir(int id) async => _kapaklar[id] ?? (throw ApiHata('Kapak bulunamadı', durum: 404));
+
+  @override
+  Future<void> kapakSil(int id) async {
+    _kapaklar.remove(id);
+    _kapakYoluAyarla(_kitaplar.indexWhere((k) => k.id == id), null);
   }
 
   @override
