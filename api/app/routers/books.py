@@ -5,12 +5,12 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app import kapaklar
+from app import kapaklar, openlibrary
 from app.db import get_db
 from app.deps import get_current_user
 from app.metin import tr_esle, tr_sirala
 from app.models import Book, Category, Shelf, User
-from app.schemas import BookIn, BookOut, KitapDurumu, KitapOzeti
+from app.schemas import BookIn, BookOut, IsbnBilgisi, KitapDurumu, KitapOzeti, isbn_normalize
 
 router = APIRouter(prefix="/books", tags=["kitaplar"])
 
@@ -106,6 +106,29 @@ def ozet(user: User = Depends(get_current_user), db: Session = Depends(get_db)) 
         okunuyor=sayilar.get("okunuyor", 0),
         okundu=sayilar.get("okundu", 0),
     )
+
+
+@router.get("/isbn/{isbn}", response_model=IsbnBilgisi, summary="ISBN ile kitap bilgisi bul")
+def isbn_bilgisi(isbn: str, user: User = Depends(get_current_user)) -> dict:
+    """Open Library'den başlık, yazar, yayınevi, yıl ve sayfa sayısını getirir; kitabı kaydetmez.
+
+    Geçersiz ISBN `422`, bulunamayan kitap `404`, servise ulaşılamazsa `502` döner.
+    """
+    try:
+        temiz = isbn_normalize(isbn)
+    except ValueError as hata:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(hata)) from hata
+    if temiz is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="ISBN boş olamaz")
+    try:
+        bilgi = openlibrary.ara(temiz)
+    except openlibrary.ServisHatasi as hata:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail="Open Library'ye şu an ulaşılamıyor"
+        ) from hata
+    if bilgi is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bu ISBN Open Library'de bulunamadı")
+    return bilgi
 
 
 @router.post("", response_model=BookOut, status_code=status.HTTP_201_CREATED, summary="Kitap ekle")

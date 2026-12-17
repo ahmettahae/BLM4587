@@ -173,6 +173,17 @@ class BookOut(BaseModel):
     active_loan: "ActiveLoan | None" = Field(default=None, description="Kitap şu an ödünçteyse o ödünç kaydı")
 
 
+class IsbnBilgisi(BaseModel):
+    """Open Library'de bulunan kitap bilgisi; kaynakta olmayan alanlar boş döner."""
+
+    isbn: str
+    title: str | None
+    author: str | None
+    publisher: str | None
+    year: int | None
+    pages: int | None
+
+
 # ---------- Kategoriler (Hafta 4) ----------
 
 

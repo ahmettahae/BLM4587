@@ -12,6 +12,7 @@ BEKLENEN = {
     ("get", "/books"): "Kitaplarımı listele",
     ("post", "/books"): "Kitap ekle",
     ("get", "/books/summary"): "Okuma özeti",
+    ("get", "/books/isbn/{isbn}"): "ISBN ile kitap bilgisi bul",
     ("get", "/books/{book_id}"): "Kitabı getir",
     ("put", "/books/{book_id}"): "Kitabı güncelle",
     ("delete", "/books/{book_id}"): "Kitabı sil",
