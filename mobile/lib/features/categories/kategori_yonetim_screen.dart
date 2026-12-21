@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/dogrulama.dart';
@@ -48,7 +49,17 @@ class KategoriYonetimScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kategoriler = ref.watch(kategorilerProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Kategori yönetimi', key: Key('kategori_yonetim_baslik'))),
+      appBar: AppBar(
+        title: const Text('Kategori yönetimi', key: Key('kategori_yonetim_baslik')),
+        actions: [
+          IconButton(
+            key: const Key('kullanici_yonetimi_buton'),
+            tooltip: 'Kullanıcılar',
+            icon: const Icon(Icons.group_outlined),
+            onPressed: () => context.push('/yonetim/kullanicilar'),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('kategori_ekle_buton'),
         onPressed: () => _formAc(context),

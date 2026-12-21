@@ -12,6 +12,7 @@ import '../features/home/home_screen.dart';
 import '../features/loans/oduncler_screen.dart';
 import '../features/profile/profil_screen.dart';
 import '../features/shelves/raflar_screen.dart';
+import '../features/users/kullanici_yonetim_screen.dart';
 import 'ana_kabuk.dart';
 
 const _herkeseAcik = {'/giris', '/kayit'};
@@ -67,7 +68,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(routes: [GoRoute(path: '/raflar', builder: (_, _) => const RaflarScreen())]),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/yonetim/kategoriler', builder: (_, _) => const KategoriYonetimScreen())],
+            routes: [
+              GoRoute(path: '/yonetim/kategoriler', builder: (_, _) => const KategoriYonetimScreen()),
+              GoRoute(path: '/yonetim/kullanicilar', builder: (_, _) => const KullaniciYonetimScreen()),
+            ],
           ),
           StatefulShellBranch(routes: [GoRoute(path: '/profil', builder: (_, _) => const ProfilScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/oduncler', builder: (_, _) => const OdunclerScreen())]),
