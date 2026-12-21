@@ -126,3 +126,22 @@ class KitapGirdisi {
         'shelf_id': rafId,
       };
 }
+
+/// Open Library'den ISBN ile gelen bilgi (GET /books/isbn/{isbn}); kaynakta olmayan alanlar null.
+class IsbnBilgisi {
+  const IsbnBilgisi({this.baslik, this.yazar, this.yayinevi, this.yil, this.sayfa});
+
+  final String? baslik;
+  final String? yazar;
+  final String? yayinevi;
+  final int? yil;
+  final int? sayfa;
+
+  factory IsbnBilgisi.fromJson(Map<String, dynamic> j) => IsbnBilgisi(
+        baslik: j['title'] as String?,
+        yazar: j['author'] as String?,
+        yayinevi: j['publisher'] as String?,
+        yil: j['year'] as int?,
+        sayfa: j['pages'] as int?,
+      );
+}

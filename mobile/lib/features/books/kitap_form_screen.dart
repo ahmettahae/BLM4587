@@ -11,6 +11,7 @@ import '../shelves/raf.dart';
 import '../shelves/raflar_controller.dart';
 import 'barkod_ekrani.dart';
 import 'kitap.dart';
+import 'kitap_repository.dart';
 import 'kitaplar_controller.dart';
 import 'puan_secici.dart';
 
@@ -55,6 +56,7 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
   late int? _kategoriId = widget.mevcut?.kategoriId;
   late int? _rafId = widget.mevcut?.rafId;
   bool _bekliyor = false;
+  bool _sorguluyor = false;
   String? _hata;
 
   bool get _duzenleme => widget.mevcut != null;
@@ -70,6 +72,38 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
   String? _metin(TextEditingController c) {
     final v = c.text.trim();
     return v.isEmpty ? null : v;
+  }
+
+  /// ISBN'den bulunan bilgilerle yalnız boş alanları doldurur; kullanıcının yazdığı ezilmez.
+  Future<void> _isbndenDoldur() async {
+    final mesaj = ScaffoldMessenger.of(context);
+    final isbn = KitapDogrulama.isbnTemizle(_isbn.text);
+    if (isbn == null || KitapDogrulama.isbn(_isbn.text) != null) {
+      mesaj.showSnackBar(const SnackBar(content: Text('Önce geçerli bir ISBN yaz ya da barkodu tara')));
+      return;
+    }
+    setState(() => _sorguluyor = true);
+    try {
+      final b = await ref.read(kitapRepositoryProvider).isbnSorgula(isbn);
+      if (!mounted) return;
+      var dolan = 0;
+      void doldur(TextEditingController c, String? deger) {
+        if (deger == null || c.text.trim().isNotEmpty) return;
+        c.text = deger;
+        dolan++;
+      }
+
+      doldur(_baslik, b.baslik);
+      doldur(_yazar, b.yazar);
+      doldur(_yayinevi, b.yayinevi);
+      doldur(_yil, b.yil?.toString());
+      doldur(_sayfa, b.sayfa?.toString());
+      mesaj.showSnackBar(SnackBar(content: Text(dolan == 0 ? 'Doldurulacak boş alan yok' : '$dolan alan dolduruldu')));
+    } on ApiHata catch (e) {
+      mesaj.showSnackBar(SnackBar(content: Text(e.mesaj)));
+    } finally {
+      if (mounted) setState(() => _sorguluyor = false);
+    }
   }
 
   Future<void> _kaydet() async {
@@ -157,6 +191,17 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
                       ),
                     ),
                     validator: KitapDogrulama.isbn,
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('isbn_doldur'),
+                      onPressed: _sorguluyor ? null : _isbndenDoldur,
+                      icon: _sorguluyor
+                          ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.auto_fix_high_outlined),
+                      label: const Text("ISBN'den bilgileri getir"),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(

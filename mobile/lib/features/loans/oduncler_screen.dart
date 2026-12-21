@@ -51,7 +51,7 @@ class OdunclerScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Ödünç verdiklerim', key: Key('odunc_baslik'))),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: const BoxConstraints(maxWidth: 1100),
           child: RefreshIndicator(
             onRefresh: () => ref.read(oduncProvider.notifier).yenile(),
             child: oduncler.when(
@@ -83,18 +83,35 @@ class OdunclerScreen extends ConsumerWidget {
                     ],
                   );
                 }
-                return ListView(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  children: [
-                    _Baslik('Ödünçte (${surenler.length})'),
-                    if (surenler.isEmpty)
-                      const ListTile(title: Text('Şu an ödünçte kitap yok.', key: Key('odunc_suren_yok'))),
-                    for (final o in surenler) _OduncSatiri(odunc: o),
-                    if (gecmis.isNotEmpty) ...[
-                      _Baslik('Geçmiş (${gecmis.length})'),
-                      for (final o in gecmis) _OduncSatiri(odunc: o),
-                    ],
+                final surenBolum = [
+                  _Baslik('Ödünçte (${surenler.length})'),
+                  if (surenler.isEmpty)
+                    const ListTile(title: Text('Şu an ödünçte kitap yok.', key: Key('odunc_suren_yok'))),
+                  for (final o in surenler) _OduncSatiri(odunc: o),
+                ];
+                final gecmisBolum = [
+                  if (gecmis.isNotEmpty) ...[
+                    _Baslik('Geçmiş (${gecmis.length})'),
+                    for (final o in gecmis) _OduncSatiri(odunc: o),
                   ],
+                ];
+                Widget sutun(List<Widget> ogeler) => ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 24),
+                      children: ogeler,
+                    );
+                // Geniş ekranda süren ödünçler solda, geçmiş sağda.
+                return LayoutBuilder(
+                  builder: (context, kisit) => kisit.maxWidth >= ikiSutunSiniri && gecmis.isNotEmpty
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: sutun(surenBolum)),
+                            const VerticalDivider(width: 1),
+                            Expanded(child: sutun(gecmisBolum)),
+                          ],
+                        )
+                      : sutun([...surenBolum, ...gecmisBolum]),
                 );
               },
             ),

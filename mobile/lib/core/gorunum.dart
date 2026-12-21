@@ -7,6 +7,9 @@ const genisEkranSiniri = 840.0;
 
 bool genisEkranMi(BuildContext context) => MediaQuery.sizeOf(context).width >= genisEkranSiniri;
 
+/// İçerik alanı bu genişlikten itibaren iki sütuna bölünür.
+const ikiSutunSiniri = 700.0;
+
 /// Hata için kullanıcıya gösterilecek metin: ham istisna yerine anlaşılır cümle.
 String hataMetni(Object hata) => hata is ApiHata ? hata.mesaj : 'Beklenmeyen bir sorun oluştu. Tekrar dene.';
 

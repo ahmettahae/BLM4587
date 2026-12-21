@@ -59,7 +59,7 @@ class RaflarScreen extends ConsumerWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
+          constraints: const BoxConstraints(maxWidth: 1000),
           child: RefreshIndicator(
             onRefresh: () => ref.read(raflarProvider.notifier).yenile(),
             child: raflar.when(
@@ -88,10 +88,22 @@ class RaflarScreen extends ConsumerWidget {
                         ),
                       ],
                     )
-                  : ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                      children: [for (final r in liste) _RafKarti(raf: r)],
+                  // Geniş ekranda kartlar iki sütuna dizilir.
+                  : LayoutBuilder(
+                      builder: (context, kisit) {
+                        final ikili = kisit.maxWidth >= ikiSutunSiniri;
+                        final genislik = ikili ? (kisit.maxWidth - 40) / 2 : kisit.maxWidth - 32;
+                        return ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              children: [for (final r in liste) SizedBox(width: genislik, child: _RafKarti(raf: r))],
+                            ),
+                          ],
+                        );
+                      },
                     ),
             ),
           ),

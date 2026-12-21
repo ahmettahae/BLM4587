@@ -105,6 +105,13 @@ class SahteKitapRepository implements KitapRepository {
   Future<Kitap> getir(int id) async =>
       _kitaplar.where((k) => k.id == id).firstOrNull ?? (throw ApiHata('Kitap bulunamadı', durum: 404));
 
+  /// ISBN sorgusunun döneceği bilgi; null ise "bulunamadı".
+  IsbnBilgisi? isbnBilgisi;
+
+  @override
+  Future<IsbnBilgisi> isbnSorgula(String isbn) async =>
+      isbnBilgisi ?? (throw ApiHata("Bu ISBN Open Library'de bulunamadı", durum: 404));
+
   @override
   Future<Kitap> ekle(KitapGirdisi girdi) async {
     _hataVarsaFirlat();

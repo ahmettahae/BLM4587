@@ -70,6 +70,12 @@ class KitapRepository {
         return Kitap.fromJson(yanit.data!);
       });
 
+  /// ISBN'e göre kitap bilgisini getirir (sunucu Open Library'ye sorar).
+  Future<IsbnBilgisi> isbnSorgula(String isbn) => _cagir(() async {
+        final yanit = await _dio.get<Map<String, dynamic>>('/books/isbn/$isbn');
+        return IsbnBilgisi.fromJson(yanit.data!);
+      });
+
   Future<Kitap> ekle(KitapGirdisi girdi) => _cagir(() async {
         final yanit = await _dio.post<Map<String, dynamic>>('/books', data: girdi.toJson());
         return Kitap.fromJson(yanit.data!);
