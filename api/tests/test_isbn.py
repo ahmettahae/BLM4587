@@ -1,5 +1,6 @@
 """Open Library sorgusu: ağa çıkılmaz, servis yanıtı sahtesiyle verilir."""
 
+import httpx
 import pytest
 
 from app import openlibrary
@@ -67,3 +68,36 @@ def test_gecersiz_isbn_422(client, oturum):
 
 def test_giris_gerekir(client):
     assert client.get(f"/books/isbn/{ISBN}").status_code == 401
+
+
+@pytest.mark.parametrize(
+    "yanit",
+    [
+        httpx.Response(500),
+        httpx.Response(200, text="json değil"),
+        httpx.Response(200, json=["sözlük değil"]),
+        httpx.ConnectTimeout("zaman aşımı"),
+    ],
+)
+def test_bozuk_servis_yaniti_servis_hatasi_olur(monkeypatch, yanit):
+    def sahte_get(adres, **_):
+        if isinstance(yanit, Exception):
+            raise yanit
+        yanit.request = httpx.Request("GET", adres)
+        return yanit
+
+    monkeypatch.setattr(httpx, "get", sahte_get)
+    with pytest.raises(openlibrary.ServisHatasi):
+        openlibrary.ara(ISBN)
+
+
+def test_servise_isbn_dogru_bicimde_gider(monkeypatch):
+    giden = {}
+
+    def sahte_get(adres, **secenekler):
+        giden.update(secenekler["params"])
+        return httpx.Response(200, json={}, request=httpx.Request("GET", adres))
+
+    monkeypatch.setattr(httpx, "get", sahte_get)
+    assert openlibrary.ara(ISBN) is None
+    assert giden["bibkeys"] == f"ISBN:{ISBN}"

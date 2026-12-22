@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_controller.dart';
+import '../categories/kategoriler_controller.dart';
+import '../loans/oduncler_controller.dart';
 import '../shelves/raflar_controller.dart';
 import 'kitap.dart';
 import 'kitap_filtresi.dart';
@@ -96,9 +98,12 @@ class KitaplarController extends AsyncNotifier<KitapListesi> {
 
   KitapListesi get _mevcut => state.value ?? const KitapListesi([]);
 
-  /// Raflardaki kitap sayıları ve özet sunucuda değişti; eski sayı gösterilmesin.
-  void _sayilariTazele() {
+  /// Kitap değişince ona bağlı listeler de sunucuda değişir: raf ve kategori sayıları, özet,
+  /// ödünç kayıtları (kitap silinince kayıt gider, adı değişince başlık değişir).
+  void _bagliListeleriTazele() {
     ref.invalidate(raflarProvider);
+    ref.invalidate(kategorilerProvider);
+    ref.invalidate(oduncProvider);
     ref.invalidate(kitapOzetiProvider);
   }
 
@@ -106,7 +111,7 @@ class KitaplarController extends AsyncNotifier<KitapListesi> {
   /// Süzme ya da özel sıralama varken yeni kitabın listedeki yerini sunucu söyler.
   Future<Kitap> ekle(KitapGirdisi girdi) async {
     final kitap = await ref.read(kitapRepositoryProvider).ekle(girdi);
-    _sayilariTazele();
+    _bagliListeleriTazele();
     if (ref.read(kitapFiltresiProvider).yeniBastaMi) {
       final m = _mevcut;
       state = AsyncData(m.copyWith(kitaplar: [kitap, ...m.kitaplar], toplam: m.toplam + 1));
@@ -118,7 +123,7 @@ class KitaplarController extends AsyncNotifier<KitapListesi> {
 
   Future<Kitap> guncelle(int id, KitapGirdisi girdi) async {
     final kitap = await ref.read(kitapRepositoryProvider).guncelle(id, girdi);
-    _sayilariTazele();
+    _bagliListeleriTazele();
     if (ref.read(kitapFiltresiProvider).yeniBastaMi) {
       final m = _mevcut;
       state = AsyncData(m.copyWith(kitaplar: [for (final k in m.kitaplar) k.id == id ? kitap : k]));
@@ -131,7 +136,7 @@ class KitaplarController extends AsyncNotifier<KitapListesi> {
   Future<void> sil(int id) async {
     await ref.read(kitapRepositoryProvider).sil(id);
     _silinenler.add(id);
-    _sayilariTazele();
+    _bagliListeleriTazele();
     final m = _mevcut;
     final kalan = [for (final k in m.kitaplar) if (k.id != id) k];
     state = AsyncData(m.copyWith(kitaplar: kalan, toplam: m.toplam - (m.kitaplar.length - kalan.length)));

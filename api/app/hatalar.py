@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 istek_log = logging.getLogger("kitapligim.istek")
@@ -57,10 +58,18 @@ def turkce_mesaj(hata: dict) -> str:
         return f"Geçersiz değer; izin verilenler: {ctx.get('expected', '')}".rstrip(": ")
     if tur in ("bool_parsing", "bool_type"):
         return "true ya da false olmalı"
+    if tur == "string_type":
+        return "Metin olmalı"
+    if tur.startswith("date"):
+        return "Geçerli bir tarih yaz (YYYY-AA-GG)"
+    if tur == "json_invalid":
+        return "Gönderilen JSON bozuk"
+    if tur == "value_error" and "valid email" in str(hata.get("msg", "")):
+        return "Geçerli bir e-posta yaz"
     if tur == "value_error":
         # Kendi doğrulayıcılarımızın mesajları zaten Türkçe; Pydantic'in önekini at.
         return str(hata.get("msg", "")).removeprefix("Value error, ")
-    return str(hata.get("msg", "Geçersiz değer"))
+    return "Geçersiz değer"  # Pydantic'in İngilizce mesajı kullanıcıya gitmesin
 
 
 def kur(app: FastAPI) -> None:
@@ -74,8 +83,20 @@ def kur(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def dogrulama_hatasi(_istek: Request, hata: RequestValidationError) -> JSONResponse:
-        hatalar = [{"alan": _alan_adi(h.get("loc", ())), "mesaj": turkce_mesaj(h)} for h in hata.errors()]
+        # Bozuk JSON'da konum alan adı değil karakter sırasıdır; onu alan adı gibi gösterme.
+        hatalar = [
+            {
+                "alan": "istek" if h.get("type") == "json_invalid" else _alan_adi(h.get("loc", ())),
+                "mesaj": turkce_mesaj(h),
+            }
+            for h in hata.errors()
+        ]
         return JSONResponse(_govde(422, "Girdiğin bilgileri kontrol et", hatalar), status_code=422)
+
+    @app.exception_handler(DataError)
+    async def saklanamayan_deger(_istek: Request, _hata: DataError) -> JSONResponse:
+        """Veritabanının kabul etmediği değer: sütuna sığmayan sayı ya da metin içinde NUL karakteri."""
+        return JSONResponse(_govde(422, "Girdiğin bilgileri kontrol et"), status_code=422)
 
     @app.exception_handler(Exception)
     async def beklenmeyen_hata(istek: Request, hata: Exception) -> JSONResponse:

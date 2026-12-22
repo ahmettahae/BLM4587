@@ -38,6 +38,10 @@ const _alanEtiketleri = {
   'email': 'E-posta',
   'password': 'Şifre',
   'display_name': 'Ad',
+  'borrower': 'Kitabı alan',
+  'due_at': 'İade tarihi',
+  'role': 'Rol',
+  'file': 'Kapak',
 };
 
 /// Dio hatasını kullanıcıya gösterilecek mesaja çevirir.

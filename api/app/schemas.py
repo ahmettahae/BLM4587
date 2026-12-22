@@ -86,9 +86,9 @@ def isbn_normalize(v: str | None) -> str | None:
     if v is None:
         return None
     v = v.replace("-", "").replace(" ", "").upper()
-    if len(v) == 13 and v.isdigit():
+    if len(v) == 13 and v.isascii() and v.isdigit():
         return v
-    if len(v) == 10 and v[:9].isdigit() and (v[9].isdigit() or v[9] == "X"):
+    if len(v) == 10 and v.isascii() and v[:9].isdigit() and (v[9].isdigit() or v[9] == "X"):
         return v
     raise ValueError("ISBN 10 ya da 13 haneli olmalı")
 

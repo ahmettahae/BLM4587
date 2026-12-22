@@ -73,6 +73,36 @@ void main() {
     expect(find.widgetWithText(TextFormField, '9789754700905'), findsOneWidget);
   });
 
+  testWidgets('barkod okununca kitap bilgileri kendiliğinden gelir', (tester) async {
+    final depo = await _ac(tester, taranan: '9789754700114');
+    depo.isbnBilgisi = const IsbnBilgisi(baslik: 'Tehlikeli Oyunlar', yazar: 'Oğuz Atay');
+    await _bas(tester, find.byKey(const Key('kitap_ekle_buton')));
+    await _bas(tester, find.byKey(const Key('isbn_tara')));
+    expect(find.text('Tehlikeli Oyunlar'), findsOneWidget);
+    expect(find.text('2 alan dolduruldu'), findsOneWidget);
+  });
+
+  testWidgets('"Geri al" bildirimi süresi dolunca kapanır', (tester) async {
+    await _ac(tester);
+    await _bas(tester, find.text('Tutunamayanlar'));
+    await _bas(tester, find.byKey(const Key('kitap_sil')));
+    await _bas(tester, find.byKey(const Key('silme_onay')));
+    expect(find.text('Geri al'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('Geri al'), findsNothing);
+  });
+
+  testWidgets('okuma durumu ayrıntıdan değişir, öbür bilgiler korunur', (tester) async {
+    final depo = await _ac(tester);
+    await _bas(tester, find.text('Tutunamayanlar'));
+    await _bas(tester, find.byKey(const Key('durum_degistir')));
+    await _bas(tester, find.byKey(const Key('durum_okundu')));
+    expect(depo.kitaplar.single.durum, KitapDurumu.okundu);
+    expect(depo.kitaplar.single.yazar, 'Oğuz Atay');
+    expect(find.text('Durum: Okundu'), findsOneWidget);
+  });
+
   testWidgets('kapak yüklenir ve kaldırılır', (tester) async {
     final depo = await _ac(tester);
     await _bas(tester, find.text('Tutunamayanlar'));

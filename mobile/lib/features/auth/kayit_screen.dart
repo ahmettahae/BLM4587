@@ -61,6 +61,7 @@ class _KayitScreenState extends ConsumerState<KayitScreen> {
                 key: const Key('kayit_ad'),
                 controller: _ad,
                 textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(labelText: 'Ad', border: OutlineInputBorder()),
                 validator: Dogrulama.ad,
               ),
@@ -69,6 +70,8 @@ class _KayitScreenState extends ConsumerState<KayitScreen> {
                 key: const Key('kayit_email'),
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
                 decoration: const InputDecoration(labelText: 'E-posta', border: OutlineInputBorder()),
                 validator: Dogrulama.eposta,
               ),
@@ -76,6 +79,7 @@ class _KayitScreenState extends ConsumerState<KayitScreen> {
               TextFormField(
                 key: const Key('kayit_sifre'),
                 controller: _sifre,
+                textInputAction: TextInputAction.next,
                 obscureText: _sifreGizli,
                 decoration: InputDecoration(
                   labelText: 'Şifre (en az 8 karakter)',

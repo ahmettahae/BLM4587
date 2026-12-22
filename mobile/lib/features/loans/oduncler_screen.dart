@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/gorunum.dart';
+import '../books/secili_kitap.dart';
 import 'odunc.dart';
 import 'oduncler_controller.dart';
 
@@ -152,6 +154,15 @@ class _OduncSatiri extends ConsumerWidget {
         o.suruyor ? Icons.outbox_outlined : Icons.assignment_turned_in_outlined,
         color: o.gecikti ? tema.colorScheme.error : null,
       ),
+      // Satıra dokununca Kitaplar sekmesinde kitabın ayrıntısı açılır.
+      onTap: () {
+        if (genisEkranMi(context)) {
+          ref.read(seciliKitapProvider.notifier).sec(o.kitapId);
+          context.go('/');
+        } else {
+          context.go('/kitap/${o.kitapId}');
+        }
+      },
       title: Text(o.kitapBasligi, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text.rich(
         TextSpan(

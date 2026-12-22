@@ -2,7 +2,7 @@
 
 [![Testler](https://github.com/ahmettahae/BLM4587/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmettahae/BLM4587/actions/workflows/ci.yml)
 
-BLM4587 iOS ile Mobil Uygulama Geliştirme I (Flutter) dönem projesi. Kişisel kitap koleksiyonunu kataloglayan mobil uygulama. Sürüm **0.10.0**.
+BLM4587 iOS ile Mobil Uygulama Geliştirme I (Flutter) dönem projesi. Kişisel kitap koleksiyonunu kataloglayan mobil uygulama. Sürüm **1.0.0**.
 
 - `api/`: FastAPI Web API (Python), PostgreSQL, SQLAlchemy ve Alembic
 - `mobile/`: Flutter mobil uygulaması (Android hedefli; telefon ve tablet düzeni)
@@ -14,6 +14,10 @@ Grup üyeleri: Ahmet Taha Erol (`ahmettahae`), Semih Berkan Okutan (`semihberkan
 | Giriş | Kitaplar | Ayrıntı | Raflar | Profil (koyu tema) |
 |---|---|---|---|---|
 | ![Giriş](docs/ekranlar/1-giris.png) | ![Kitaplar](docs/ekranlar/2-kitaplar.png) | ![Ayrıntı](docs/ekranlar/3-ayrinti.png) | ![Raflar](docs/ekranlar/4-raflar.png) | ![Profil](docs/ekranlar/5-profil-koyu.png) |
+
+| Ödünç | Kullanıcı yönetimi (yönetici) |
+|---|---|
+| <img src="docs/ekranlar/7-odunc.png" alt="Ödünç" width="260"> | <img src="docs/ekranlar/8-kullanicilar.png" alt="Kullanıcı yönetimi" width="260"> |
 
 Tablette liste ve ayrıntı yan yana:
 
@@ -45,8 +49,9 @@ flowchart LR
 ## Özellikler
 
 - Kayıt, giriş ("beni hatırla"), otomatik oturum yenileme, onaylı çıkış; iki rol (kullanıcı, yönetici)
-- Kitap ekle / düzenle / sil (silmede "Geri al"); kameradan ya da galeriden kapak yükleme; yüklenmediyse ISBN'den kapak (Open Library), o da yoksa baş harfli kapak. ISBN barkodu kamerayla taranabilir. Formdaki "ISBN'den bilgileri getir" düğmesi boş alanları Open Library'den doldurur. Not: kapak ve bu sorgu için kitabın ISBN'i openlibrary.org'a gönderilir
+- Kitap ekle / düzenle / sil (silmede "Geri al"); kameradan ya da galeriden kapak yükleme; yüklenmediyse ISBN'den kapak (Open Library), o da yoksa baş harfli kapak. ISBN barkodu kamerayla taranabilir. Barkod okununca ya da formdaki "ISBN'den bilgileri getir" düğmesiyle boş alanlar Open Library'den doldurulur. Not: kapak ve bu sorgu için kitabın ISBN'i openlibrary.org'a gönderilir
 - Arama, durum / kategori / raf filtresi, sıralama (en yeni, en eski, başlık, yazar, puan), kaydırdıkça yükleme
+- Okuma durumunu kitabın ayrıntısından tek dokunuşla değiştirme
 - Okuma özeti (toplam, okunuyor, okundu ve okunma oranı)
 - Raflar, yöneticiye özel kategori ve kullanıcı yönetimi (kullanıcı listesi, rol değiştirme)
 - Ödünç takibi: kitabı kime verdiğin, iade tarihi, geciken ödünçler, iade al ve ödünç geçmişi
@@ -103,7 +108,7 @@ Her hata aynı biçimde döner:
 ```json
 {"detail": "Girdiğin bilgileri kontrol et", "kod": 422, "hatalar": [{"alan": "author", "mesaj": "En fazla 255 karakter olabilir"}]}
 ```
-Doğrulama mesajları Türkçedir. Beklenmeyen hatalar iç ayrıntı sızdırmadan `500` döner. Her istek `api/logs/api.log` dosyasına yöntem, yol, durum ve süreyle yazılır; token, sorgu metni ve gövde loglanmaz.
+Doğrulama mesajları Türkçedir. Veritabanına sığmayan değerler de (çok büyük numara gibi) `422` döner. Beklenmeyen hatalar iç ayrıntı sızdırmadan `500` döner. Her istek `api/logs/api.log` dosyasına yöntem, yol, durum ve süreyle yazılır; token, sorgu metni ve gövde loglanmaz.
 
 ### Kitap uçları (giriş gerekir)
 `GET /books` (kendi kitapların, en yeni başta), `POST /books`, `GET /books/{id}`, `PUT /books/{id}` (tüm alanları yeniden yazar), `DELETE /books/{id}`. Her kullanıcı yalnız kendi kitaplarını görür; başkasının kitabı `404` döner.
@@ -157,7 +162,7 @@ flutter run
 ```
 flutter run --dart-define=API_URL=http://192.168.1.20:8000
 ```
-Testler: `flutter test`, kod denetimi: `flutter analyze`.
+Testler: `flutter test`, kod denetimi: `flutter analyze`. Testler sunucu ve cihaz gerektirmez: ekran testleri sahte depolarla, depo testleri (`test/depo_katmani_test.dart`) sahte HTTP yanıtlarıyla çalışır.
 
 Yönetici hesabıyla giriş yapınca gezinme çubuğunda **Yönetim** sekmesi çıkar. Kategori ekleme, düzenleme ve silme ekranı buradan açılır; sağ üstteki kişiler düğmesi kullanıcı listesine götürür (rol değiştirme). Bir kullanıcıyı yönetici yapmak için API klasöründe `python -m app.cli yonetici-yap <e-posta>` çalıştırılır.
 
@@ -169,6 +174,6 @@ flutter build apk --release --dart-define=API_URL=http://192.168.137.1:8000
 - `mobile/android/key.properties` ve `.jks` dosyası varsa APK kendi anahtarımızla imzalanır. Bu dosyalar depoya girmez.
 - Dosyalar yoksa debug anahtarıyla imzalanır; böylece herkes derleyebilir.
 
-**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `0.10.0+10`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
+**Sürüm:** `mobile/pubspec.yaml` içindeki `version` (şu an `1.0.0+11`) ve API'nin `app/main.py` sürümü her haftanın teslimiyle birlikte artırılır. Uygulamadaki sürüm Profil ekranında görünür.
 
 > Geliştirme sürümü şifresiz `http` kullanır (`usesCleartextTraffic`). Yayın sürümünde https'e geçilip bu ayar kaldırılmalı.

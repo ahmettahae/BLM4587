@@ -163,6 +163,7 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
                     key: const Key('kitap_baslik'),
                     controller: _baslik,
                     textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
                     decoration: _alan('Başlık *'),
                     validator: KitapDogrulama.baslik,
                   ),
@@ -171,6 +172,7 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
                     key: const Key('kitap_yazar'),
                     controller: _yazar,
                     textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
                     decoration: _alan('Yazar *'),
                     validator: KitapDogrulama.yazar,
                   ),
@@ -186,7 +188,9 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
                         icon: const Icon(Icons.qr_code_scanner),
                         onPressed: () async {
                           final isbn = await ref.read(barkodTarayiciProvider)(context);
-                          if (isbn != null && mounted) _isbn.text = isbn;
+                          if (isbn == null || !mounted) return;
+                          _isbn.text = isbn;
+                          await _isbndenDoldur();
                         },
                       ),
                     ),
@@ -223,6 +227,7 @@ class _KitapFormState extends ConsumerState<_KitapForm> {
                           key: const Key('kitap_yil'),
                           controller: _yil,
                           keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.next,
                           inputFormatters: rakam,
                           decoration: _alan('Basım yılı'),
                           validator: KitapDogrulama.yil,

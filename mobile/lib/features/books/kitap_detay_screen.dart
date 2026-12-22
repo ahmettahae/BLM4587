@@ -29,7 +29,10 @@ Future<bool> kitapSil(BuildContext context, WidgetRef ref, Kitap kitap) async {
     builder: (ctx) => AlertDialog(
       icon: const Icon(Icons.delete_outline),
       title: const Text('Kitap silinsin mi?'),
-      content: Text('"${kitap.baslik}" kitaplığından kaldırılacak.'),
+      content: Text(
+        '"${kitap.baslik}" kitaplığından kaldırılacak.'
+        '${kitap.odunc == null ? '' : ' Kitap şu an ${kitap.odunc!.alan} adlı kişide; ödünç kaydı da silinir ve "Geri al" onu getirmez.'}',
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
         FilledButton(key: const Key('silme_onay'), onPressed: () => Navigator.pop(ctx, true), child: const Text('Sil')),
@@ -61,6 +64,8 @@ Future<bool> kitapSil(BuildContext context, WidgetRef ref, Kitap kitap) async {
       SnackBar(
         content: Text('"${kitap.baslik}" silindi'),
         duration: const Duration(seconds: 5),
+        // Düğmeli bildirim varsayılan olarak kapanmaz; süresi dolunca kapansın.
+        persist: false,
         action: SnackBarAction(
           key: const Key('silmeyi_geri_al'),
           label: 'Geri al',
@@ -247,7 +252,7 @@ class _Ayrinti extends StatelessWidget {
               spacing: 8,
               runSpacing: 4,
               children: [
-                Chip(avatar: Icon(durumIkonu(kitap.durum), size: 18), label: Text(kitap.durum.etiket)),
+                _DurumSecici(kitap: kitap),
                 if (kategori != null)
                   Chip(
                     key: const Key('kitap_kategori_etiketi'),
@@ -281,6 +286,53 @@ class _Ayrinti extends StatelessWidget {
               Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(kitap.not!))),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Okuma durumu etiketi; dokununca menüden değiştirilir, düzenleme ekranına gerek kalmaz.
+class _DurumSecici extends ConsumerWidget {
+  const _DurumSecici({required this.kitap});
+
+  final Kitap kitap;
+
+  Future<void> _sec(BuildContext context, WidgetRef ref, KitapDurumu durum) async {
+    if (durum == kitap.durum) return;
+    final mesaj = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(kitaplarProvider.notifier).guncelle(kitap.id, KitapGirdisi.kitaptan(kitap, durum: durum));
+      // Listede olmayan bir kitap açıksa ayrıntı sunucudan yeniden okunsun.
+      if (context.mounted) ref.invalidate(kitapProvider(kitap.id));
+      mesaj
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text('Durum: ${durum.etiket}')));
+    } on ApiHata catch (e) {
+      mesaj.showSnackBar(SnackBar(content: Text(e.mesaj)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PopupMenuButton<KitapDurumu>(
+      key: const Key('durum_degistir'),
+      tooltip: 'Okuma durumunu değiştir',
+      initialValue: kitap.durum,
+      onSelected: (d) => _sec(context, ref, d),
+      itemBuilder: (_) => [
+        for (final d in KitapDurumu.values)
+          PopupMenuItem(
+            key: Key('durum_${d.name}'),
+            value: d,
+            child: Row(children: [Icon(durumIkonu(d), size: 20), const SizedBox(width: 12), Text(d.etiket)]),
+          ),
+      ],
+      child: Chip(
+        avatar: Icon(durumIkonu(kitap.durum), size: 18),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [Text(kitap.durum.etiket), const Icon(Icons.arrow_drop_down, size: 18)],
         ),
       ),
     );

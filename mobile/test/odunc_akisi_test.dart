@@ -118,6 +118,43 @@ void main() {
     expect(find.byKey(const Key('kitap_1_odunc')), findsOneWidget);
   });
 
+  testWidgets('ödünçteki kitap silinirken kaydın da gideceği söylenir', (tester) async {
+    await oduncAc(tester);
+    await _dokun(tester, 'kitap_2');
+    await _dokun(tester, 'kitap_sil');
+    expect(find.textContaining('Mehmet adlı kişide; ödünç kaydı da silinir'), findsOneWidget);
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await _dokun(tester, 'kitap_1');
+    await _dokun(tester, 'kitap_sil');
+    expect(find.textContaining('ödünç kaydı da silinir'), findsNothing);
+  });
+
+  testWidgets('ödünçteki kitap silinince kayıt Ödünç sekmesinden de kalkar', (tester) async {
+    final ortam = await oduncAc(tester);
+    await _dokun(tester, 'nav_odunc');
+    expect(find.byKey(const Key('odunc_9')), findsOneWidget);
+    await _dokun(tester, 'nav_kitaplar');
+    await _dokun(tester, 'kitap_2');
+    // Sunucu kitapla birlikte ödünç kaydını da siler.
+    await ortam.oduncler.sil(9);
+    await _dokun(tester, 'kitap_sil');
+    await _dokun(tester, 'silme_onay');
+    await _dokun(tester, 'nav_odunc');
+    expect(find.byKey(const Key('odunc_9')), findsNothing);
+    expect(find.byKey(const Key('odunc_bos')), findsOneWidget);
+  });
+
+  testWidgets('ödünç satırına dokununca kitabın ayrıntısı açılır', (tester) async {
+    await oduncAc(tester);
+    await _dokun(tester, 'nav_odunc');
+    await _dokun(tester, 'odunc_9');
+    expect(find.byKey(const Key('kitap_odunc_karti')), findsOneWidget);
+    expect(find.text('Tutunamayanlar'), findsOneWidget);
+  });
+
   testWidgets('ad boşsa kaydedilmez, doğrulama mesajı görünür', (tester) async {
     final ortam = await oduncAc(tester);
     await _dokun(tester, 'kitap_1');
